@@ -29,6 +29,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34002, date: "2026-12-08", title: "🔄 Update tenant from baseline (SMB Basic)",
+    items: [
+      { kind: "new", tool: "Baseline", text: "🔄 Update tenant from baseline, on the 🧬 Baseline screen with SMB Basic chosen. It brings the SMB Basic policies the tenant already runs up to the catalog IN PLACE: the same policy, its state and its user assignment kept, the catalog's exclusion groups and excluded roles added, none taken away. 📥 Import's match and replace makes a new copy and switches the old one Off; this changes the policy itself, so nothing is left behind to clean up. The button opens a PREVIEW first that writes nothing: per policy, every change the update would make (name and version, conditions, grant, session), what has to be created first (an exclusion group, a named location, the passkey strength), and what is left alone and why. A policy newer than the catalog is never rolled back, a missing one is left to 📥 Import. The write needs the ticks, the I have read the changes box and the button; it re-reads every policy first and skips one that changed since the preview, then reads each one back. A report lists every policy." },
+    ],
+  },
+  {
     build: 34001, date: "2026-12-08", title: "Production is build 339 (v2.0.17)",
     items: [
       { kind: "improved", tool: "General", text: "Production is build 339, ENCA v2.0.17: ENCA is Entra ID Configuration and Administration (beta 33902) and the bundled baseline is Limon-IT again (beta 33702). This channel moves to cycle 340 (v2.0.18-beta.N)." }

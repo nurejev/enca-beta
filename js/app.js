@@ -12067,6 +12067,7 @@ This is a directory write. Nothing else changes.`)) return;
   // Pure client-side comparison against the bundled catalog — no Graph calls
   // beyond the policies already loaded, so it is instant and re-runs on filter.
   let blResult = null, blFilter = "all", blQuery = "", blCat = "limonit", blForeignOpen = false;
+  let buState = null;   // 🔄 Update tenant from baseline: { busy, pv, take:Set, ack, error, running, ran }
   const blCollapsed = new Set();
   // 33205: the catalog the tool opens on — the one last shown for this tenant
   // (devcf holds all three baselines; Mihai picks which one to read), else
@@ -12134,6 +12135,12 @@ This is a directory write. Nothing else changes.`)) return;
     $("blCollapseAll").textContent = allCollapsed ? "⊞ Expand all" : "⊟ Collapse all";
     const n = blResult.toImport.length;
     $("blImport").textContent = n ? `📥 Import baseline (${n}) →` : "📥 Import baseline →";
+    // 34002: 🔄 Update tenant from baseline, SMB Basic only (Pjotr, 8 Dec)
+    { const on = blCat === "smb" && typeof BaselineUpdate !== "undefined";
+      const nU = on ? (blResult.counts.outdated || 0) : 0;   // the older versions; the preview finds the rest
+      $("blTenantUpdate").style.display = on ? "" : "none";
+      $("blTenantUpdate").textContent = nU ? `🔄 Update tenant from baseline (${nU})` : "🔄 Update tenant from baseline";
+      if (!on && buState) { buState = null; renderTenantUpdate(); } }
     // 33311: the E-Admins this tenant still needs, as their own import — only
     // where there is a gap, and never under a catalog that covers its own
     // break-glass (SMB Basic: toCreateEAdmins is empty there)
@@ -12731,6 +12738,136 @@ This is a directory write. Nothing else changes.`)) return;
         + "Select the baseline backup zip (or its extracted folder). Choose an assignment mode: deploy new policies onto this tenant's persona groups, "
         + "match & replace — an updated policy keeps the current one's assignment and its old version is switched Off — or switch baseline, which carries the members of the other baseline's groups across.";
     }
+  });
+
+  // ---------- 🔄 Update tenant from baseline (34002) ----------
+  // SMB Basic policies the tenant already runs, brought to the catalog IN
+  // PLACE (js/baselineUpdate.js). The button opens a PREVIEW: it reads the
+  // tenant and lists, per policy, every change the PATCH would make —
+  // nothing is written. The write is a second, explicit step under it: the
+  // ticked policies, a confirm box, then the button. 📥 Import stays the
+  // way to create what is missing.
+  const BU_WRITE = ["Policy.ReadWrite.ConditionalAccess", "Application.Read.All", "Group.ReadWrite.All"];
+  function renderTenantUpdate() {
+    const panel = $("blUpdatePanel");
+    if (!buState) { panel.style.display = "none"; panel.innerHTML = ""; return; }
+    panel.style.display = "";
+    const st = buState;
+    const head = (inner) => `<div class="list-card readme"><div class="fx-body">
+      <div style="display:flex;gap:16px;align-items:baseline;justify-content:space-between;flex-wrap:wrap">
+        <h4 style="margin:0">🔄 Update tenant from baseline</h4>
+        <button class="btn sm" id="buClose">Close</button>
+      </div>${inner}</div></div>`;
+    if (st.busy) { panel.innerHTML = head(`<p class="mini" style="margin:8px 0 0">⟳ Reading the tenant for the preview… nothing is written.</p>`); return; }
+    if (st.error) { panel.innerHTML = head(`<p class="mini" style="margin:8px 0 0;color:var(--off)">Could not build the preview: ${esc(st.error)}</p>`); return; }
+    const pv = st.pv;
+    if (st.ran) { panel.innerHTML = head(`<div id="buLedger" style="margin-top:8px"></div>`); return; }
+    const items = pv.items.filter((x) => !x.error), broken = pv.items.filter((x) => x.error);
+    const n = items.filter((x) => st.take.has(x.num)).length;
+    const STATE = { enabled: "On", disabled: "Off", enabledForReportingButNotEnforced: "Report-only" };
+    const chg = (c) => {
+      const body = c.added || c.removed
+        ? `${(c.added || []).length ? `<div class="mini bl-diffv">＋ ${esc(c.added.join(", "))}</div>` : ""}${(c.removed || []).length ? `<div class="mini bl-diffv" style="color:var(--off)">－ ${esc(c.removed.join(", "))}</div>` : ""}${!(c.added || []).length && !(c.removed || []).length ? `<div class="mini muted bl-diffv">now: ${esc(c.before)}</div><div class="mini bl-diffv">becomes: ${esc(c.after)}</div>` : ""}`
+        : `<div class="mini muted bl-diffv">now: ${esc(c.before)}</div><div class="mini bl-diffv">becomes: ${esc(c.after)}</div>`;
+      return `<li><b>${esc(c.section)}</b>${c.section === "Name" ? "" : ` <span class="mini muted">${esc(c.path)}</span>`}${body}</li>`;
+    };
+    const card = (x) => `<div class="list-card" style="margin:8px 0"><div class="fx-body">
+      <div class="bl-cardhead">
+        <span class="tag ${x.status === "outdated" ? "block" : ""}">${x.status === "outdated" ? "OLDER VERSION" : "DEFINITION DIFFERS"}</span>
+        <b>CA${String(x.num).padStart(3, "0")}</b> <span class="mini bl-cardname">${esc(x.name)}</span>
+        <span class="tag" title="The state is never changed by an update">${esc(STATE[x.state] || x.state)}, stays so</span>
+      </div>
+      ${x.to && x.to !== x.name ? `<p class="mini" style="margin:6px 0 0">becomes <b>${esc(x.to)}</b></p>` : ""}
+      <ul class="plist2" style="border:1px solid var(--border);border-radius:8px;margin:8px 0 0">${x.changes.map(chg).join("")}</ul>
+      ${x.keptInclude ? `<p class="mini muted" style="margin:6px 0 0">Its include is not the catalog's (a trial on a deployment group, or set by hand): it is kept as it is.</p>` : ""}
+      ${(x.warnings || []).map((w) => `<p class="mini muted" style="margin:4px 0 0">${esc(w)}</p>`).join("")}
+      <div class="bl-cardact"><label class="chk"><input type="checkbox" data-butake="${x.num}" ${st.take.has(x.num) ? "checked" : ""}> Update this policy</label></div>
+    </div></div>`;
+    panel.innerHTML = head(`
+      <p class="mini" style="margin:8px 0 0">${esc(pv.label)} ${esc(pv.release || "")} against the policies of <b>${esc(tenantName || "this tenant")}</b> as read now. Each policy below is brought to the catalog <b>in place</b>: same policy, same state, its own assignment kept, with the catalog's exclusions added and none taken away. <b>Nothing has been written.</b></p>
+      <p class="mini" style="margin:6px 0 0"><b>${items.length}</b> to update · <b>${pv.upToDate.length}</b> already as the catalog · <b>${pv.skipped.length}</b> left alone · <b>${pv.missing.length}</b> missing</p>
+      ${pv.toCreate.length ? `<p class="mini" style="margin:6px 0 0">Created first, because the update needs ${pv.toCreate.length === 1 ? "it" : "them"}: ${pv.toCreate.map((d) => `${esc(d.kind)} <b>${esc(d.name)}</b>`).join(", ")}.</p>` : ""}
+      ${pv.readErrors.length ? `<p class="mini" style="margin:6px 0 0;color:var(--report)">⚠ Not everything could be read: ${esc(pv.readErrors.join("; "))}. What could not be read is shown as "will be created"; the update itself looks again before it creates anything.</p>` : ""}
+      ${pv.skipped.length ? `<p class="mini muted" style="margin:6px 0 0">Left alone: ${pv.skipped.map((x) => `${esc(x.name)} (${esc(x.why)})`).join("; ")}.</p>` : ""}
+      ${pv.missing.length ? `<p class="mini muted" style="margin:6px 0 0">Missing here, and not created by an update: ${pv.missing.length}. <button class="btn sm" id="buImport">📥 Import the missing</button></p>` : ""}
+      ${items.length ? `<div class="row" style="justify-content:flex-start;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button class="btn sm" id="buAll">☑ Select all (${items.length})</button>
+        <button class="btn sm" id="buNone" ${st.take.size ? "" : "disabled"}>☐ Deselect all</button>
+        <span class="mini muted">${n} selected</span></div>` : `<p class="mini" style="margin:8px 0 0">✅ Every SMB Basic policy in this tenant already matches the catalog. Nothing to update.</p>`}`)
+      + items.map(card).join("")
+      + broken.map((x) => `<div class="list-card" style="margin:8px 0"><div class="fx-body"><b>CA${String(x.num).padStart(3, "0")}</b> <span class="mini">${esc(x.name)}</span><p class="mini" style="margin:6px 0 0;color:var(--off)">Cannot be updated: ${esc(x.error)}</p></div></div>`).join("")
+      + (items.length ? `<div class="list-card"><div class="fx-body">
+        <label class="chk" style="margin:0 0 10px"><input type="checkbox" id="buAck" ${st.ack ? "checked" : ""}> I have read the changes above. Update the <b>${n}</b> selected ${n === 1 ? "policy" : "policies"} in <b>${esc(tenantName || "this tenant")}</b> now.</label>
+        <button class="btn primary" id="buGo" ${n && st.ack ? "" : "disabled"}>✅ Update ${n} ${n === 1 ? "policy" : "policies"} in the tenant</button>
+        <span class="mini muted" style="margin-left:8px">${isDemo ? "demo: simulated, nothing is written" : "writes to Entra: a PATCH per policy, then a read-back"}</span>
+      </div></div>` : "");
+  }
+  async function buOpen() {
+    if (!blResult) return;
+    buState = { busy: true, take: new Set(), ack: false };
+    renderTenantUpdate();
+    try { $("blUpdatePanel").scrollIntoView({ block: "start", behavior: "smooth" }); } catch { /* jsdom */ }
+    try {
+      const pv = await BaselineUpdate.preview(blResult, { demo: isDemo });
+      if (!buState) return;
+      buState = { pv, take: new Set(pv.items.filter((x) => !x.error).map((x) => x.num)), ack: false };
+    } catch (e) {
+      console.error(e);
+      if (buState) buState = { error: e.message || String(e) };
+    }
+    renderTenantUpdate();
+  }
+  async function buGo() {
+    const st = buState;
+    if (!st || !st.pv || !st.ack || st.running) return;
+    const res = blResult;
+    const nums = st.pv.items.filter((x) => !x.error && st.take.has(x.num)).map((x) => x.num);
+    if (!nums.length) return;
+    const strength = st.pv.toCreate.some((d) => /strength/.test(d.kind));
+    const scopes = [...AUTH_CONFIG.scopes, ...BU_WRITE, ...(strength ? ["Policy.ReadWrite.AuthenticationMethod"] : [])];
+    if (!isDemo && !await preConsent(scopes)) return;
+    st.running = true; st.ran = true;
+    renderTenantUpdate();
+    const chosen = st.pv.items.filter((x) => nums.includes(x.num));
+    const L = RunLedger.create($("buLedger"), { unit: "steps", title: "Updating the tenant from the baseline", items: [
+      { label: "Groups, named locations and strengths the update needs", sub: st.pv.toCreate.length ? `${st.pv.toCreate.length} to create` : "found" },
+      ...chosen.map((x) => ({ label: x.to && x.to !== x.name ? `${x.name} → ${x.to}` : x.name, sub: "PATCH in place" })) ] });
+    let run;
+    if (isDemo) {
+      L.start(0); L.done(0, "simulated");
+      chosen.forEach((x, i) => { L.start(i + 1); L.done(i + 1, "simulated"); });
+      run = { results: chosen.map((x) => ({ num: x.num, name: x.name, to: x.to, ok: true, changed: true, sections: x.sections, readBack: true, warnings: [] })), log: { created: [], reused: [], warnings: [] } };
+    } else {
+      run = await BaselineUpdate.apply(st.pv, res, nums, { scopes,
+        hooks: { start: (i) => L.start(i), done: (i, n) => L.done(i, n), fail: (i, w) => L.fail(i, w), skip: (i, w) => L.skip(i, w), part: (i, n) => L.part(i, n), stopped: () => L.stopped } });
+    }
+    const md = BaselineUpdate.report({ tenantName, pv: st.pv, run });
+    L.finish({ report: () => showReport("🔄 Update tenant from baseline", `ENCA-Baseline-Update-${(tenantName || "tenant").replace(/[^\w.-]+/g, "-")}`, md) });
+    st.running = false;
+    const ok = run.results.filter((r) => r.ok && r.changed).length, bad = run.results.filter((r) => !r.ok).length;
+    toast(`<span>${ok}</span> ${ok === 1 ? "policy" : "policies"} updated in place${bad ? ` · ${bad} not` : ""} — the report has every one`);
+    if (!isDemo) {
+      try { await loadFromGraph(true); } catch (e) { console.warn("re-read after the update:", e); }
+      if ($("screen-baseline").classList.contains("active")) {
+        blResult = Baseline.compare(policies, blCat, { byDefinition: isBaselineTenant() });
+        renderBaseline();   // the ledger stays in its panel
+      }
+    }
+  }
+  $("blTenantUpdate").addEventListener("click", () => { if (buState && buState.running) return; if (buState) { buState = null; renderTenantUpdate(); return; } buOpen(); });
+  $("blUpdatePanel").addEventListener("click", (e) => {
+    const st = buState; if (!st) return;
+    if (e.target.id === "buClose") { if (!st.running) { buState = null; renderTenantUpdate(); } return; }
+    if (e.target.id === "buImport") { buState = null; renderTenantUpdate(); $("blImport").click(); return; }
+    if (e.target.id === "buAll") { st.pv.items.filter((x) => !x.error).forEach((x) => st.take.add(x.num)); renderTenantUpdate(); return; }
+    if (e.target.id === "buNone") { st.take.clear(); st.ack = false; renderTenantUpdate(); return; }
+    if (e.target.id === "buGo") { buGo(); }
+  });
+  $("blUpdatePanel").addEventListener("change", (e) => {
+    const st = buState; if (!st || !st.pv) return;
+    if (e.target.id === "buAck") { st.ack = e.target.checked; renderTenantUpdate(); return; }
+    const t = e.target.closest("[data-butake]");
+    if (t) { const n = +t.dataset.butake; if (t.checked) st.take.add(n); else st.take.delete(n); st.ack = false; renderTenantUpdate(); }
   });
 
   // ---------- 🛡 Security defaults → a baseline (32706) ----------
