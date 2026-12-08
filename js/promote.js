@@ -108,7 +108,7 @@
 // the app computed v1.0.251-beta.12. Only `productionBuild` stays by hand,
 // because the app genuinely cannot know what the other channel is running.
 const PROMOTE = {
-  productionBuild: "v2.0.16",
+  productionBuild: "v2.0.17",
 
   // Named batches — see `group` in the header. Empty is fine: a group exists
   // only while two or more queued items share its id, and it is deleted when
@@ -181,44 +181,6 @@ const PROMOTE = {
   },
 
   items: [
-    {
-      n: 401,
-      ws: "platform",
-      title: "🏷 ENCA's full name is ENCA — Entra ID Configuration and Administration (was Conditional Access Baseline Tools), and the PIM LENS heading follows the Limon-IT framework name",
-      tools: ["ENCA", "PIM baseline"],
-      builds: [33902],
-      risk: "low",
-      what: "js/branding.js: BRANDING.longName and BRANDING.expansion are Entra ID Configuration and Administration, so Brand.title, Brand.pageTitle, Brand.credit and every export footer read ENCA — Entra ID Configuration and Administration. index.html: the static <title>, the sign-in heading and About ENCA carry the same name before JavaScript runs. js/eadminsData.js: the E-Admins group description says Created by ENCA — Entra ID Configuration and Administration (gsa.js matches only on Created by ENCA, so groups created earlier are still recognised). js/app.js: the PIM LENS head in prlPanel reads PIM_BASELINE.label instead of a hard-coded CLOUDFELLOWS PIM FRAMEWORK, the one display string 398 missed. README.md heading and the fork example.",
-      why: "Pjotr, 8 Dec 2026: the CloudFellows baseline is Limon-IT again, and the ENCA naming is ENCA - Entra ID Configuration and Administration. Ships together with 398, which renames the baselines; 401 alone leaves production saying CloudFellows. Low: display text and one description written into new groups; no identifier, schema id or tenant name changes.",
-      test: [
-        "Any host, signed out: the browser tab reads ENCA · Entra ID Configuration and Administration · Limon-IT and the sign-in heading reads ENCA — Entra ID Configuration and Administration.",
-        "Signed in or ?demo=1: Help → About ENCA starts with ENCA (Entra ID Configuration and Administration); a Markdown export (e.g. ⬇ the Baseline gap report) ends its header with … by ENCA — Entra ID Configuration and Administration (enca.limon-it.nl).",
-        "A self-hosted copy with its own longName in selfhost-branding.json still shows its own name, not this one.",
-        "02 PIM-buddy → 🛡 Administrative units, PIM lens open: the heading reads PIM LENS · LIMON-IT PIM FRAMEWORK 5.1 with the profile picker.",
-        "📥 Import → 🚨 Create E-Admins on a test tenant: the new groups' description reads Created by ENCA — Entra ID Configuration and Administration.",
-        "Nothing else renamed: grep -n 'Conditional Access Baseline Tools' js index.html README.md finds only changelog and version history."
-      ],
-    },
-    {
-      n: 398,
-      ws: "platform",
-      title: "🧬 The baselines are called Limon-IT again — the CA baseline and the PIM framework, the name in one place (BASELINE_BRAND in js/branding.js)",
-      tools: ["Baseline", "PIM baseline"],
-      builds: [33702],
-      risk: "low",
-      what: "js/branding.js gains BASELINE_BRAND = Limon-IT, the name the bundled baselines are published under; every display string that said CloudFellows for the CA baseline catalog or the PIM framework reads it (baseline.js label and author, Import, the E-Admins panel, Guided rollout, cagroups, gsa notes, the PIM-buddy heads, pimBaselineData label and the Intune role descriptions, pimrmau, intunerbac, pimplan, pimscript, pimcatalog). index.html carries the name as span.bb-name, filled by applyBranding. README says Limon-IT. Kept on purpose: the catalog id limonit, the E-Admins family key CloudFellows (baseline.js shared), isCloudFellows in cagroups, the data-rollout-action cloudfellows, the schema id cloudfellows-pim-config, the tenants CloudFellows and cloudfellows.dev, the R35 roadmap history. Tests read the name through tools/brand-global.cjs; tools/pim regenerated (name only).",
-      why: "Mihai, 27 Nov 2026: for now the baseline naming goes back from CloudFellows to Limon-IT; he chose both the CA baseline and the PIM framework, and one setting so switching back is one line. Low: display text and descriptions only, nothing compares on a name or a description.",
-      test: [
-        "Demo (?demo=1) or any tenant, 🧬 Baseline: the toolbar picker reads Baseline: Limon-IT | Joey Verlinden | SMB Basic, the summary card and ⬇ the Markdown gap report say Limon-IT; no CloudFellows anywhere on the screen.",
-        "A browser that saved CloudFellows as its active baseline before this build: the Limon-IT one is still active after reload (the id limonit did not change), and 📉 Drift watch still compares against its stored snapshot.",
-        "📥 Import → 🚨 E-Admins panel: the button reads a Limon-IT backup ZIP; Guided rollout's first card is titled Limon-IT with Choose ZIP.",
-        "02 PIM-buddy: 🧬 PIM baseline head, 📄 PIM documentation, 🚀 Deploy and the Intune tab say the Limon-IT PIM framework; 🚀 Deploy's WhatIf shows Limon-IT PIM framework in the descriptions and justifications it will write.",
-        "On a tenant deployed earlier (role descriptions still say CloudFellows PIM framework): the Intune custom roles still read Match, not Differs.",
-        "Help: the Baseline section and the PIM sections say Limon-IT; the R35 roadmap card still tells the history (Limon-IT, then CloudFellows).",
-        "The tenants keep their names: the ENCA access list still shows CloudFellows and CloudFellows (dev), and the baseline tenant is still cloudfellows.dev.",
-        "Switch test: set BASELINE_BRAND to CloudFellows in js/branding.js locally, reload: every place above follows; set it back."
-      ],
-    },
     {
       n: 395,
       ws: "ca",
