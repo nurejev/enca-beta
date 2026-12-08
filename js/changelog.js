@@ -29,6 +29,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34001, date: "2026-12-08", title: "Production is build 339 (v2.0.17)",
+    items: [
+      { kind: "improved", tool: "General", text: "Production is build 339, ENCA v2.0.17: ENCA is Entra ID Configuration and Administration (beta 33902) and the bundled baseline is Limon-IT again (beta 33702). This channel moves to cycle 340 (v2.0.18-beta.N)." }
+    ],
+  },
+  {
     build: 33902, date: "2026-12-08", title: "ENCA is Entra ID Configuration and Administration",
     items: [
       { kind: "improved", tool: "ENCA", text: "ENCA's full name is now ENCA — Entra ID Configuration and Administration, instead of Conditional Access Baseline Tools. The browser tab, the sign-in heading, About ENCA in Help and the credit line at the end of every export say so. The groups 🚨 Create E-Admins writes into a tenant carry it in their description." },
