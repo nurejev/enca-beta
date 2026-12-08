@@ -182,6 +182,24 @@ const PROMOTE = {
 
   items: [
     {
+      n: 401,
+      ws: "platform",
+      title: "🏷 ENCA's full name is ENCA — Entra ID Configuration and Administration (was Conditional Access Baseline Tools), and the PIM LENS heading follows the Limon-IT framework name",
+      tools: ["ENCA", "PIM baseline"],
+      builds: [33902],
+      risk: "low",
+      what: "js/branding.js: BRANDING.longName and BRANDING.expansion are Entra ID Configuration and Administration, so Brand.title, Brand.pageTitle, Brand.credit and every export footer read ENCA — Entra ID Configuration and Administration. index.html: the static <title>, the sign-in heading and About ENCA carry the same name before JavaScript runs. js/eadminsData.js: the E-Admins group description says Created by ENCA — Entra ID Configuration and Administration (gsa.js matches only on Created by ENCA, so groups created earlier are still recognised). js/app.js: the PIM LENS head in prlPanel reads PIM_BASELINE.label instead of a hard-coded CLOUDFELLOWS PIM FRAMEWORK, the one display string 398 missed. README.md heading and the fork example.",
+      why: "Pjotr, 8 Dec 2026: the CloudFellows baseline is Limon-IT again, and the ENCA naming is ENCA - Entra ID Configuration and Administration. Ships together with 398, which renames the baselines; 401 alone leaves production saying CloudFellows. Low: display text and one description written into new groups; no identifier, schema id or tenant name changes.",
+      test: [
+        "Any host, signed out: the browser tab reads ENCA · Entra ID Configuration and Administration · Limon-IT and the sign-in heading reads ENCA — Entra ID Configuration and Administration.",
+        "Signed in or ?demo=1: Help → About ENCA starts with ENCA (Entra ID Configuration and Administration); a Markdown export (e.g. ⬇ the Baseline gap report) ends its header with … by ENCA — Entra ID Configuration and Administration (enca.limon-it.nl).",
+        "A self-hosted copy with its own longName in selfhost-branding.json still shows its own name, not this one.",
+        "02 PIM-buddy → 🛡 Administrative units, PIM lens open: the heading reads PIM LENS · LIMON-IT PIM FRAMEWORK 5.1 with the profile picker.",
+        "📥 Import → 🚨 Create E-Admins on a test tenant: the new groups' description reads Created by ENCA — Entra ID Configuration and Administration.",
+        "Nothing else renamed: grep -n 'Conditional Access Baseline Tools' js index.html README.md finds only changelog and version history."
+      ],
+    },
+    {
       n: 398,
       ws: "platform",
       title: "🧬 The baselines are called Limon-IT again — the CA baseline and the PIM framework, the name in one place (BASELINE_BRAND in js/branding.js)",
