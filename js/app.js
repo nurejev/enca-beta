@@ -25175,7 +25175,7 @@ This is a directory write. Nothing else changes.`)) return;
   function prlPanel() {
     const cat = pmbCat();
     const prof = `<label class="pmb-profile tb-scope" title="The same profile as 🧬 PIM baseline"><span>Profile</span><select data-prlprofile>${PimBaseline.profileIds(PIM_BASELINE).map((id) => `<option value="${esc(id)}"${id === pmbProfileId ? " selected" : ""}>${esc(PIM_BASELINE.profiles[id].label)}</option>`).join("")}</select></label>`;
-    const head = `<div class="cg-panel pim-lens"><h4>PIM LENS · CLOUDFELLOWS PIM FRAMEWORK ${esc(PIM_BASELINE.release)} ${prof}</h4>`;
+    const head = `<div class="cg-panel pim-lens"><h4>PIM LENS · ${esc(PIM_BASELINE.label.toUpperCase())} ${esc(PIM_BASELINE.release)} ${prof}</h4>`;
     if (prl.busy) return head + `<p class="mini"><span class="spinner" style="width:16px;height:16px;display:inline-block;vertical-align:middle"></span> Reading roles, assignments, units and the members of every restricted unit…</p></div>`;
     const d = prlData();
     if (!d || !prl.members) return head + `${prl.err ? `<p class="mini" style="color:var(--off)">Could not be read — ${esc(prl.err)}</p>` : ""}<p class="mini">Which restricted units the framework expects in this profile, who is scoped on them, and whether a PIM object sits in any restricted unit — where PIM, access reviews and lifecycle workflows stop working. Reads the same as 🧬 PIM baseline plus the members of each restricted unit (RoleManagement.Read.Directory, AdministrativeUnit.Read.All). Nothing is written until you tick, preview and apply.</p><button class="btn primary" data-prlread>▶ Read for the PIM lens</button></div>`;

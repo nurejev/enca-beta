@@ -29,6 +29,13 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 33902, date: "2026-12-08", title: "ENCA is Entra ID Configuration and Administration",
+    items: [
+      { kind: "changed", tool: "ENCA", text: "ENCA's full name is now ENCA — Entra ID Configuration and Administration, instead of Conditional Access Baseline Tools. The browser tab, the sign-in heading, About ENCA in Help and the credit line at the end of every export say so. The groups 🚨 Create E-Admins writes into a tenant carry it in their description." },
+      { kind: "fixed", tool: "PIM baseline", text: "The PIM LENS heading in 🛡 Administrative units still said CLOUDFELLOWS PIM FRAMEWORK. It now reads the framework's name like everywhere else: LIMON-IT PIM FRAMEWORK." },
+    ],
+  },
+  {
     build: 33901, date: "2026-12-04", title: "Production is build 338 (v2.0.16)",
     items: [
       { kind: "improved", tool: "General", text: "Production is build 338, ENCA v2.0.16: Joey Verlinden's CA300 block is grouped and checked as service accounts, not externals, from beta 33802. The Limon-IT baseline naming of 33702 stays on beta. This channel moves to cycle 339 (v2.0.17-beta.N)." },
