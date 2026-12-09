@@ -182,6 +182,25 @@ const PROMOTE = {
 
   items: [
     {
+      n: 402,
+      ws: "ca",
+      title: "🔄 Update tenant from baseline — SMB Basic policies brought to the catalog in place, after a preview that writes nothing and an explicit confirm",
+      tools: ["Baseline"],
+      builds: [34002],
+      risk: "medium",
+      what: "js/baselineUpdate.js (new): candidates (SMB rows at or below the catalog version; newer, clashes and missing left out), readMaps (read-only: groups, named locations and strengths by name, a stand-in for what is missing), preview (per policy the PATCH body through Importer.buildPolicyPayload with matchFrom, and the changes in words), apply (Importer.ensureDependencies, a fresh GET per policy and a skip when modifiedDateTime moved, a whole-section PATCH that empties what the catalog does not set, the compliant-network retry for CA010/CA103, read-back), report. js/app.js: the blTenantUpdate button (SMB only), the blUpdatePanel preview with ticks, the I have read the changes box and the confirm button, RunLedger, report, re-read. index.html: the button, the panel, the script tag. tools/baseline-update.test.cjs (5).",
+      why: "Pjotr, 8 Dec 2026: in the baseline view, add an update tenant from baseline for SMB. Medium: it writes Conditional Access policies, but only the ticked ones, after a preview and a confirm, never the state, never an exclusion taken away.",
+      test: [
+        "Demo (?demo=1) has no SMB policies: on a test tenant with SMB Basic deployed, rename one policy's version down (for example CA004 to v0.9) and add a platform condition to it in the portal, then ⟳ Refresh on 🧬 Baseline with SMB Basic.",
+        "🔄 Update tenant from baseline: the preview lists CA004 with the name, the platform condition taken off and nothing else; the other policies count as already as the catalog. Nothing changed in the tenant (check the audit log).",
+        "The update button stays disabled until the I have read the changes box is ticked; unticking a policy unticks the box.",
+        "Update: CA004 keeps its state (On stays On), its exclusions, and is renamed to the catalog version; the report says updated in place 1.",
+        "Edit a previewed policy in the portal before pressing the button: the run skips it as changed in the tenant since the preview.",
+        "Delete an SMB exclusion group and take it off its policy: the preview says it will be created; the run creates it and adds it.",
+        "node --test tools/*.test.cjs — all pass; node tools/check-plain-text.js and check-toolbar-order.js clean.",
+      ],
+    },
+    {
       n: 395,
       ws: "ca",
       requires: [394],
