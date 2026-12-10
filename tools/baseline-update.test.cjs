@@ -185,3 +185,12 @@ test('the report says what was kept', async () => {
   assert.match(md, /updated in place: \*\*1\*\*/);
   assert.match(md, /kept its state and its user assignment/);
 });
+
+test('a Graph annotation inside a section (authenticationStrength@odata.context) is not a difference', async () => {
+  const w = world();
+  await deployed(w);
+  for (const p of w.pols.values()) if (p.grantControls && p.grantControls.authenticationStrength) p.grantControls['authenticationStrength@odata.context'] = `https://graph.microsoft.com/beta/$metadata#identity/conditionalAccess/policies('${p.id}')/grantControls/authenticationStrength/$entity`;
+  const pv = await w.U.preview(w.B.compare(vms(w), 'smb'), { Graph: w.Graph });
+  assert.equal(pv.items.length, 0, plain(pv.items.map((i) => i.name + ' ' + JSON.stringify(i.changes))).join('\n'));
+  assert.deepEqual(w.writes, []);
+});
