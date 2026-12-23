@@ -157,3 +157,24 @@ test('the groups the policies name are created with them, and an existing group 
   assert.deepEqual(plain([...want].filter((n) => !names.includes(n))), []);
   assert.ok(names.includes('CAB-SEC-U-Persona-Admins') && names.includes('CAB-SEC-U-BreakGlass') && names.includes('CAB-SEC-U-CA101-Exclusion'));
 });
+
+test('CA110 v2.0 over a tenant\'s Office 365 block: the excluded apps are emptied, the state is kept, and the lockout is named', async () => {
+  const w = world();
+  await deployed(w);
+  const p = byNum(w, 110);
+  p.displayName = 'CA110-BLOCK-Admins-ASR-O365-AnyPlatform-Block access to Office 365-v1.0.3';
+  p.state = 'enabled';
+  p.conditions.applications = { includeApplications: ['Office365'], excludeApplications: ['MicrosoftAdminPortals'] };
+  p.grantControls = { operator: 'OR', builtInControls: ['block'] };
+  const res = w.B.compare(vms(w), 'limonit');
+  assert.equal(res.rows.find((r) => r.num === 110).status, 'outdated', 'the old block is this policy, not a number clash');
+  const pv = await w.U.preview(res, { Graph: w.Graph });
+  const it = pv.items.find((i) => i.num === 110);
+  assert.ok(it, 'CA110 is offered');
+  assert.ok(it.warnings.some((x) => /locked out/.test(x) && /is On/.test(x)), plain(it.warnings).join('\n'));
+  await w.U.apply(pv, res, [110], { Graph: w.Graph, readWaits: { missing: [1], stale: [1] } });
+  const now = w.pols.get(p.id);
+  assert.equal(now.state, 'enabled');
+  assert.deepEqual(plain(now.grantControls.builtInControls), ['compliantDevice']);
+  assert.deepEqual(plain(now.conditions.applications.excludeApplications || []), []);
+});

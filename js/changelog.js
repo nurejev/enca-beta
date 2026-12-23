@@ -29,6 +29,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34714, date: "2026-12-23", title: "Baseline: CA110 asks a compliant device",
+    items: [
+      { kind: "improved", tool: "Baseline", text: "CA110 no longer blocks Office 365 for admins. It is now CA110-GRANT-Admins-DAP-AdminPortals-AnyPlatform-CompliantDevice-v2.0: admins need a compliant device for the Microsoft Admin Portals and Azure Resource Manager. Users and exclusions are unchanged. Import and Update tenant warn that an admin without a compliant device is locked out; a CA110 that is already On enforces the new grant as soon as it is updated, so set it to Report-only first. Nothing else stops an admin account from using mail or Teams now than not licensing it for them." },
+    ],
+  },
+  {
     build: 34713, date: "2026-12-23", title: "Policy builder: an edit changes only what you changed",
     items: [
       { kind: "fixed", tool: "Policy builder", text: "Opening a policy in the builder could rename it on save. A name such as CA310-SESSION-Guests became CA310-SESSION-Externals, or SESSION became GRANT, because the name was rebuilt from the persona list and the controls. The name now stays as it is until you change it." },
