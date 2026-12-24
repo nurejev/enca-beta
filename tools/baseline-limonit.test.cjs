@@ -170,3 +170,24 @@ test('CA020: the Graph tools are blocked for everyone but CAB-SEC-U-GraphTools',
   assert.deepEqual(plain(p.conditions.users.excludeGroups.map((g) => b.groups.find((x) => x.id === g).displayName).sort()),
     ['CAB-SEC-U-BreakGlass', 'CAB-SEC-U-CA020-Exclusion', 'CAB-SEC-U-GraphTools']);
 });
+
+test('CA110 v2.0 over a tenant\'s Office 365 block: the excluded apps are emptied, the state is kept, and the lockout is named', async () => {
+  const w = world();
+  await deployed(w);
+  const p = byNum(w, 110);
+  p.displayName = 'CA110-BLOCK-Admins-ASR-O365-AnyPlatform-Block access to Office 365-v1.0.3';
+  p.state = 'enabled';
+  p.conditions.applications = { includeApplications: ['Office365'], excludeApplications: ['MicrosoftAdminPortals'] };
+  p.grantControls = { operator: 'OR', builtInControls: ['block'] };
+  const res = w.B.compare(vms(w), 'limonit');
+  assert.equal(res.rows.find((r) => r.num === 110).status, 'outdated', 'the old block is this policy, not a number clash');
+  const pv = await w.U.preview(res, { Graph: w.Graph });
+  const it = pv.items.find((i) => i.num === 110);
+  assert.ok(it, 'CA110 is offered');
+  assert.ok(it.warnings.some((x) => /locked out/.test(x) && /is On/.test(x)), plain(it.warnings).join('\n'));
+  await w.U.apply(pv, res, [110], { Graph: w.Graph, readWaits: { missing: [1], stale: [1] } });
+  const now = w.pols.get(p.id);
+  assert.equal(now.state, 'enabled');
+  assert.deepEqual(plain(now.grantControls.builtInControls), ['compliantDevice']);
+  assert.deepEqual(plain(now.conditions.applications.excludeApplications || []), []);
+});

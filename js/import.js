@@ -1598,6 +1598,18 @@ const Importer = (() => {
   // keepAssignment: 🔀 switch baseline — the assignment as the baseline
   // ships it (its own groups, remapped to the ones this import created),
   // not the deploy persona group and not the replaced policy's scoping.
+  // A policy that starts asking a compliant device of admins at the admin
+  // portals or Azure Resource Manager locks out whoever has none (CA110 v2.0).
+  const ADMIN_SURFACES = ["MicrosoftAdminPortals", "797f4846-ba00-4fd7-ba43-dac1f8f63013"];
+  function deviceLockout(p, from) {
+    const asks = (x) => ((x && x.grantControls && x.grantControls.builtInControls) || []).includes("compliantDevice");
+    const apps = ((p.conditions || {}).applications || {}).includeApplications || [];
+    if (!asks(p) || asks(from) || !apps.some((a) => ADMIN_SURFACES.includes(a))) return null;
+    return "⚠ this asks a compliant device for the admin portals or Azure Resource Manager: an admin without one is locked out of them"
+      + (p.state === "enabled" ? ", and this policy is On, so it is enforced as soon as it is written" : "")
+      + ". Check before enforcing: the emergency accounts stay excluded; Chrome on Windows needs the Microsoft Single Sign On extension or CloudAPAuthEnabled; a private window fails the check; partner (GDAP) admins need trusted device compliance or an exclusion.";
+  }
+
   function buildPolicyPayload(raw, maps, personaGroupId, warnings, asIs = false, matchFrom = null, keepAssignment = false) {
     const ph = maps.ph || {};
     // resolve a value that may be a template placeholder, a known old id, or a literal
@@ -1782,6 +1794,8 @@ const Importer = (() => {
         c.applications.includeAuthenticationContextClassReferences.map(id => resolveRef(id, maps.ctx));
     }
     // auth contexts keep their ids (ensured earlier)
+    const lockout = deviceLockout(p, matchFrom);
+    if (lockout) warnings.push(`${raw.displayName}: ${lockout}`);
     return p;
   }
 

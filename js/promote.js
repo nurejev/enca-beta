@@ -182,6 +182,22 @@ const PROMOTE = {
 
   items: [
     {
+      n: 427,
+      ws: "ca",
+      title: "🧬 Baseline: CA110 asks a compliant device instead of blocking Office 365",
+      tools: ["Baseline", "Import"],
+      builds: [34717],
+      risk: "high",
+      what: "js/baselineData.js CA110 v2.0 (GRANT, compliantDevice, Microsoft Admin Portals + Azure Resource Manager; users and exclusions unchanged); js/baselineLimonitData.js re-cut (fixture edited by hand, the reference tenant still holds v1.0.3); js/baseline.js treats the old Office 365 block as the same policy (not a number clash); js/import.js warns when a policy starts asking a compliant device for those surfaces.",
+      why: "Pjotr, 23 Dec 2026. High: enforcing it locks out any admin without a compliant device, and 🔄 Update tenant keeps the state, so a CA110 that is On enforces the new grant at once. The Office 365 block is gone.",
+      test: [
+        "🔄 Update tenant on a tenant with CA110 v1.0.3 in Report-only: CA110 reads outdated, the preview shows Grant block → compliantDevice, the new resources, and the lockout warning.",
+        "Apply, then check in Entra: resources, grant, excluded apps empty, state unchanged.",
+        "What If for an admin on a non-compliant device before enforcing.",
+        "node --test tools/*.test.cjs all pass.",
+      ],
+    },
+    {
       n: 426,
       ws: "ca",
       title: "Baselines: the Graph tools block policy (CA020, CA014, CA027)",

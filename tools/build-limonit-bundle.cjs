@@ -72,6 +72,9 @@ const head = `// ===============================================================
 // ONE EXCEPTION: CA020 (Graph tools, 24 Dec 2026) and its groups were added
 // by hand to the export; the reference tenant does not hold that policy.
 //
+// ONE EXCEPTION: CA110 v2.0 (compliant device instead of the Office 365
+// block) was written by hand ahead of the reference tenant.
+//
 // NOT HERE: the six 🚨 E-Admins (CA1100–CA1105, js/eadminsData.js, 🚨 Create
 // E-Admins) and the older copies a tenant may still hold. The group, location
 // and strength ids are the reference tenant's and are never written into a

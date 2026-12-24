@@ -6,7 +6,8 @@
       "termsOfUse: not exported, Graph returned 403 (Agreement.Read.All missing); referenced agreement ids: 0b600ece-735d-4013-a3dc-ae82db78c37b, f200eeb3-b90d-4bec-92f3-b6c3c6df1535",
       "authStrengths: only the strengths referenced by the exported policies",
       "namedLocations: only the 2 referenced by id (CountryWhitelist, All Compliant Network locations); 'All'/'AllTrusted' are built-in keywords; 2 unreferenced IP locations omitted",
-      "CA020 (Graph tools, change request 23 Dec 2026) and its groups CAB-SEC-U-CA020-Exclusion and CAB-SEC-U-GraphTools were added by hand on 24 Dec 2026, not read from the reference tenant (it does not hold the policy)"
+      "CA020 (Graph tools, change request 23 Dec 2026) and its groups CAB-SEC-U-CA020-Exclusion and CAB-SEC-U-GraphTools were added by hand on 24 Dec 2026, not read from the reference tenant (it does not hold the policy)",
+      "CA110 v2.0 (compliant device) is written by hand ahead of the reference tenant; re-export once the tenant holds it"
     ]
   },
   "policies": [
@@ -2107,7 +2108,7 @@
       }
     },
     {
-      "displayName": "CA110-BLOCK-Admins-ASR-O365-AnyPlatform-Block access to Office 365-v1.0.3",
+      "displayName": "CA110-GRANT-Admins-DAP-AdminPortals-AnyPlatform-CompliantDevice-v2.0",
       "state": "disabled",
       "conditions": {
         "userRiskLevels": [],
@@ -2125,22 +2126,10 @@
         "actionsAndDestinations": null,
         "applications": {
           "includeApplications": [
-            "Office365"
-          ],
-          "excludeApplications": [
-            "1b912ec3-a9dd-4c4d-a53e-76aa7adb28d7",
-            "0000000c-0000-0000-c000-000000000000",
-            "8c59ead7-d703-4a27-9e55-c96a0054c8d2",
-            "4660504c-45b3-4674-a709-71951a6b0763",
-            "19db86c3-b2b9-44cc-b339-36da233a3be2",
-            "ea890292-c8c8-4433-b5ea-b09d0668e1a6",
-            "65d91a3d-ab74-42e6-8a2f-0add61688c74",
-            "00000002-0000-0000-c000-000000000000",
-            "2793995e-0a7d-40d7-bd35-6968ba142197",
             "MicrosoftAdminPortals",
-            "618dd325-23f6-4b6f-8380-4df78026e39b",
-            "01fc33a7-78ba-4d2f-a4b7-768e336e890e"
+            "797f4846-ba00-4fd7-ba43-dac1f8f63013"
           ],
+          "excludeApplications": [],
           "includeUserActions": [],
           "includeAgentActions": [],
           "includeAuthenticationContextClassReferences": [],
@@ -2300,7 +2289,7 @@
       "grantControls": {
         "operator": "OR",
         "builtInControls": [
-          "block"
+          "compliantDevice"
         ],
         "customAuthenticationFactors": [],
         "termsOfUse": [],

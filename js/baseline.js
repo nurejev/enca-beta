@@ -371,9 +371,19 @@ const Baseline = (() => {
 
   const MIN_SIMILARITY = 0.25;
 
+  // A policy the baseline rewrote under the same number, whose new name shares
+  // too little with the old one to be matched on words: [catalog, tenant].
+  const REWRITTEN = [
+    // CA110 v2.0 (34714): the Office 365 block became a compliant device rule
+    [/^CA110-GRANT-Admins-DAP-.*CompliantDevice/i, /^CA110-BLOCK-Admins-ASR-O365-.*Block access to Office 365/i],
+  ];
+  const rewritten = (a, b) => { const bare = (s) => String(s || "").replace(/^\(?(NEW|UP)\)\s*/i, "").trim();
+    return REWRITTEN.some(([now, was]) => now.test(bare(a)) && was.test(bare(b))); };
+
   // Does the tenant policy plausibly correspond to this baseline policy?
   // Returns null when it does, or a reason string when it clearly does not.
   function mismatchReason(baselineName, tenantName) {
+    if (rewritten(baselineName, tenantName)) return null;
     // 33205: two baselines' namings never match each other, however many
     // words they share (SMB CA001 "GRANT-SMB-Global-…-MFA" and CloudFellows
     // CA001 "BLOCK-Global-…" overlapped on "global" and passed)

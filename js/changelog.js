@@ -29,6 +29,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34717, date: "2026-12-24", title: "Baseline: CA110 asks a compliant device",
+    items: [
+      { kind: "improved", tool: "Baseline", text: "CA110 no longer blocks Office 365 for admins. It is now CA110-GRANT-Admins-DAP-AdminPortals-AnyPlatform-CompliantDevice-v2.0: admins need a compliant device for the Microsoft Admin Portals and Azure Resource Manager. Users and exclusions are unchanged. Import and Update tenant warn that an admin without a compliant device is locked out; a CA110 that is already On enforces the new grant as soon as it is updated, so set it to Report-only first. Nothing else stops an admin account from using mail or Teams now than not licensing it for them." },
+    ],
+  },
+  {
     build: 34716, date: "2026-12-24", title: "Baselines: block the Graph tools",
     items: [
       { kind: "new", tool: "Baseline", text: "All three baselines have a policy that blocks Microsoft Graph Command Line Tools and Graph Explorer for everyone except CAB-SEC-U-GraphTools: CA020 in Limon-IT, CA014 in SMB Basic 1.0.15 and CA027 in the Joey Verlinden+ additions. Guests and service providers are blocked too. The import creates the groups, and the policy lands as the run lands, so Report-only unless you choose otherwise." },
