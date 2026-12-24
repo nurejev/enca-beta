@@ -69,6 +69,9 @@ const head = `// ===============================================================
 // js/baselineSmbData.js and js/eadminsData.js (a raw backup bundle), so the
 // import and the update take it like any ZIP.
 //
+// ONE EXCEPTION: CA020 (Graph tools, 24 Dec 2026) and its groups were added
+// by hand to the export; the reference tenant does not hold that policy.
+//
 // ONE EXCEPTION: CA110 v2.0 (compliant device instead of the Office 365
 // block) was written by hand ahead of the reference tenant.
 //
